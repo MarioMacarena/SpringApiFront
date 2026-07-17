@@ -1,10 +1,31 @@
-import { Link, NavLink } from "react-router-dom";
-import { Hotel, LogOut } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Hotel, LoaderCircle, LogOut } from "lucide-react";
+import { useState } from "react";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { Button } from "@/shared/components/ui/button";
 import { navItems } from "@/shared/layout/navItems";
 import { cn } from "@/shared/lib/utils";
 
 export function Topbar() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
+
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
+
   return (
     <header className="sticky top-0 z-20 border-b border-[#dbe3e6] bg-white">
       <div className="flex h-16 items-center justify-between gap-4 px-4 lg:px-6">
@@ -20,8 +41,17 @@ export function Topbar() {
           <p className="text-xs text-[#667782]">Connected to Spring Boot API</p>
         </div>
 
-        <Button variant="ghost" className="px-3">
-          <LogOut size={17} aria-hidden="true" />
+        <Button
+          variant="ghost"
+          className="px-3"
+          disabled={isLoggingOut}
+          onClick={handleLogout}
+        >
+          {isLoggingOut ? (
+            <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
+          ) : (
+            <LogOut size={17} aria-hidden="true" />
+          )}
           <span className="hidden sm:inline">Logout</span>
         </Button>
       </div>

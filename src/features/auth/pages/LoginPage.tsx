@@ -1,5 +1,5 @@
 import { Hotel } from "lucide-react";
-import { Button } from "@/shared/components/ui/button";
+import { LoginForm } from "@/features/auth/components/LoginForm";
 
 export function LoginPage() {
   return (
@@ -15,29 +15,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <form className="space-y-4">
-          <label className="block space-y-2">
-            <span className="text-sm font-medium text-[#34434c]">Email</span>
-            <input
-              className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15"
-              defaultValue="admin@example.com"
-              type="email"
-            />
-          </label>
-
-          <label className="block space-y-2">
-            <span className="text-sm font-medium text-[#34434c]">Password</span>
-            <input
-              className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15"
-              defaultValue="Admin12345"
-              type="password"
-            />
-          </label>
-
-          <Button className="w-full" type="submit">
-            Sign in
-          </Button>
-        </form>
+        <LoginForm />
       </section>
     </main>
   );

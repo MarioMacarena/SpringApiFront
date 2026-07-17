@@ -1,21 +1,13 @@
-const ACCESS_TOKEN_KEY = "hotel_admin_access_token";
-const REFRESH_TOKEN_KEY = "hotel_admin_refresh_token";
+let accessToken: string | null = null;
 
 export const authStorage = {
   getAccessToken() {
-    return localStorage.getItem(ACCESS_TOKEN_KEY);
+    return accessToken;
   },
-  setAccessToken(token: string) {
-    localStorage.setItem(ACCESS_TOKEN_KEY, token);
-  },
-  getRefreshToken() {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
-  },
-  setRefreshToken(token: string) {
-    localStorage.setItem(REFRESH_TOKEN_KEY, token);
+  setAccessToken(token: string | null) {
+    accessToken = token;
   },
   clear() {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    accessToken = null;
   },
 };
