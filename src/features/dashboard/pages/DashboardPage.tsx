@@ -59,31 +59,31 @@ export function DashboardPage() {
         <article className="rounded-md border border-[#dbe3e6] bg-white p-5 shadow-sm">
           <h2 className="text-base font-semibold text-[#172026]">Recent bookings</h2>
           <div className="mt-4 overflow-hidden rounded-md border border-[#e4eaec]">
-<Table>
-                <TableHeader className="border-b-0">
-                  <TableRow className="border-t-0">
-                    <TableHead>Guest</TableHead>
-                    <TableHead>Hotel</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell className="py-6 text-[#667782]" colSpan={3}>
+            <Table>
+              <TableHeader className="border-b-0">
+                <TableRow className="border-t-0">
+                  <TableHead>Guest</TableHead>
+                  <TableHead>Hotel</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={3}>
                     No bookings loaded yet.
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </article>
 
         <article className="rounded-md border border-[#dbe3e6] bg-white p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-[#172026]">Next phases</h2>
+          <h2 className="text-base font-semibold text-[#172026]">Polish checklist</h2>
           <ul className="mt-4 space-y-3 text-sm text-[#52616b]">
-            <li>Connect login to JWT endpoint.</li>
-            <li>Load catalog data with TanStack Query.</li>
-            <li>Add create and edit forms with Zod.</li>
+            <li>Review responsive behavior across admin pages.</li>
+            <li>Document backend and frontend startup in the README.</li>
+            <li>Optionally split routes to reduce the production bundle.</li>
           </ul>
         </article>
       </section>

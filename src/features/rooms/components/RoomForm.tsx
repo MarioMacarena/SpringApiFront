@@ -287,8 +287,12 @@ export function RoomForm({
           </p>
         ) : null}
 
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={isSubmitting || hotels.length === 0} type="submit">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            className="w-full sm:w-auto"
+            disabled={isSubmitting || hotels.length === 0}
+            type="submit"
+          >
             {isSubmitting ? (
               <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
             ) : (
@@ -296,7 +300,13 @@ export function RoomForm({
             )}
             Save
           </Button>
-          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="secondary">
+          <Button
+            className="w-full sm:w-auto"
+            disabled={isSubmitting}
+            onClick={onCancel}
+            type="button"
+            variant="secondary"
+          >
             <X size={17} aria-hidden="true" />
             Cancel
           </Button>

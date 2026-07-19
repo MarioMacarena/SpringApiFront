@@ -111,8 +111,8 @@ export function CategoryForm({
           ) : null}
         </label>
 
-        <div className="flex items-end gap-2">
-          <Button disabled={isSubmitting} type="submit">
+        <div className="flex flex-col gap-2 sm:flex-row md:items-end">
+          <Button className="w-full sm:w-auto" disabled={isSubmitting} type="submit">
             {isSubmitting ? (
               <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
             ) : (
@@ -120,7 +120,13 @@ export function CategoryForm({
             )}
             Save
           </Button>
-          <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="secondary">
+          <Button
+            className="w-full sm:w-auto"
+            disabled={isSubmitting}
+            onClick={onCancel}
+            type="button"
+            variant="secondary"
+          >
             <X size={17} aria-hidden="true" />
             Cancel
           </Button>

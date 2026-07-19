@@ -41,17 +41,17 @@ export function ResourceShell({
         }
       />
 
-      <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-<Table className="min-w-[720px]">
-            <TableHeader>
-              <TableRow className="border-t-0">
-                {columns.map((column) => (
-                  <TableHead key={column}>{column}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>{children}</TableBody>
-          </Table>
+      <section className="overflow-hidden rounded-md border border-[#dbe3e6] bg-white shadow-sm">
+        <Table className="min-w-[720px]">
+          <TableHeader>
+            <TableRow className="border-t-0">
+              {columns.map((column) => (
+                <TableHead key={column}>{column}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>{children}</TableBody>
+        </Table>
       </section>
 
       <EmptyState title={emptyTitle} description={emptyDescription} />

@@ -30,12 +30,12 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-[#dbe3e6] bg-white">
-      <div className="flex h-16 items-center justify-between gap-4 px-4 lg:px-6">
-        <Link className="flex items-center gap-3 lg:hidden" to="/dashboard">
+      <div className="flex h-16 items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
+        <Link className="flex min-w-0 items-center gap-3 lg:hidden" to="/dashboard">
           <span className="flex size-9 items-center justify-center rounded-md bg-[#1f7a6d] text-white">
             <Hotel size={20} aria-hidden="true" />
           </span>
-          <span className="text-sm font-semibold text-[#172026]">Hotel Admin</span>
+          <span className="truncate text-sm font-semibold text-[#172026]">Hotel Admin</span>
         </Link>
 
         <div className="hidden min-w-0 lg:block">
@@ -44,10 +44,10 @@ export function Topbar() {
         </div>
 
         <Button
-          variant="ghost"
-          className="px-3"
+          className="shrink-0 px-3"
           disabled={isLoggingOut}
           onClick={handleLogout}
+          variant="ghost"
         >
           {isLoggingOut ? (
             <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />

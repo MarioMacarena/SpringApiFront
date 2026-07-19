@@ -185,8 +185,8 @@ export function ReviewsPage() {
         </p>
       ) : null}
 
-      <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-<Table className="min-w-[860px]">
+      <section className="overflow-hidden rounded-md border border-[#dbe3e6] bg-white shadow-sm">
+        <Table className="min-w-[860px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 <TableHead>Guest</TableHead>
