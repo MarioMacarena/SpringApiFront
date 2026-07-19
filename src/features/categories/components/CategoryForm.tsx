@@ -1,5 +1,6 @@
 import { LoaderCircle, Save, X } from "lucide-react";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { toast } from "sonner";
 import { categorySchema, type CategoryFormValues } from "@/features/categories/schemas/categorySchemas";
 import type { Category } from "@/features/categories/types/categoryTypes";
 import { Button } from "@/shared/components/ui/button";
@@ -75,7 +76,9 @@ export function CategoryForm({
     try {
       await onSubmit(validation.data);
     } catch (error) {
-      setFormError(getApiErrorMessage(error, "Unable to save category."));
+      const message = getApiErrorMessage(error, "Unable to save category.");
+      setFormError(message);
+      toast.error(message);
     }
   }
 

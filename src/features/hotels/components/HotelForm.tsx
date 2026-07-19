@@ -1,5 +1,6 @@
 import { LoaderCircle, Save, X } from "lucide-react";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { toast } from "sonner";
 import { hotelSchema, type HotelFormValues } from "@/features/hotels/schemas/hotelSchemas";
 import type { Hotel } from "@/features/hotels/types/hotelTypes";
 import type { Category } from "@/features/categories/types/categoryTypes";
@@ -132,7 +133,9 @@ export function HotelForm({
     try {
       await onSubmit(validation.data);
     } catch (error) {
-      setFormError(getApiErrorMessage(error, "Unable to save hotel."));
+      const message = getApiErrorMessage(error, "Unable to save hotel.");
+      setFormError(message);
+      toast.error(message);
     }
   }
 

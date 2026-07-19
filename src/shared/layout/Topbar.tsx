@@ -5,6 +5,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { Button } from "@/shared/components/ui/button";
 import { navItems } from "@/shared/layout/navItems";
 import { cn } from "@/shared/lib/utils";
+import { toast } from "sonner";
 
 export function Topbar() {
   const { logout } = useAuth();
@@ -20,6 +21,7 @@ export function Topbar() {
 
     try {
       await logout();
+      toast.success("Signed out");
       navigate("/login", { replace: true });
     } finally {
       setIsLoggingOut(false);

@@ -2,6 +2,7 @@ import { isAxiosError } from "axios";
 import { LoaderCircle } from "lucide-react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { loginSchema, type LoginFormValues } from "@/features/auth/schemas/authSchemas";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { Button } from "@/shared/components/ui/button";
@@ -116,9 +117,12 @@ export function LoginForm() {
 
     try {
       await login(validation.data);
+      toast.success("Signed in");
       navigate(getRedirectPath(location.state), { replace: true });
     } catch (error) {
-      setFormError(getLoginErrorMessage(error));
+      const message = getLoginErrorMessage(error);
+      setFormError(message);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }

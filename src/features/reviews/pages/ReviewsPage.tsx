@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, RefreshCw, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { hotelsApi, hotelKeys } from "@/features/hotels/api/hotelsApi";
 import { reviewsApi, reviewKeys } from "@/features/reviews/api/reviewsApi";
 import type { Review } from "@/features/reviews/types/reviewTypes";
@@ -102,8 +103,11 @@ export function ReviewsPage() {
 
     try {
       await deleteReviewMutation.mutateAsync(review.id);
+      toast.success("Review deleted");
     } catch (error) {
-      setActionError(getApiErrorMessage(error, "Unable to delete review."));
+      const message = getApiErrorMessage(error, "Unable to delete review.");
+      setActionError(message);
+      toast.error(message);
     }
   }
 

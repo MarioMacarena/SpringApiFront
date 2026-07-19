@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { usersApi, userKeys } from "@/features/users/api/usersApi";
 import type { Role, User } from "@/features/users/types/userTypes";
 import { roles } from "@/features/users/types/userTypes";
@@ -66,7 +67,9 @@ export function UsersPage() {
     const nextRoles = toggleRole(user.roles, role);
 
     if (nextRoles.length === 0) {
-      setActionError("At least one role is required.");
+      const message = "At least one role is required.";
+      setActionError(message);
+      toast.error(message);
       return;
     }
 
@@ -75,8 +78,11 @@ export function UsersPage() {
 
     try {
       await updateRolesMutation.mutateAsync({ id: user.id, nextRoles });
+      toast.success("User roles updated");
     } catch (error) {
-      setActionError(getApiErrorMessage(error, "Unable to update user roles."));
+      const message = getApiErrorMessage(error, "Unable to update user roles.");
+      setActionError(message);
+      toast.error(message);
     }
   }
 

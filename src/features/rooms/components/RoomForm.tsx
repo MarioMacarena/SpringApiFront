@@ -1,5 +1,6 @@
 import { LoaderCircle, Save, X } from "lucide-react";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { toast } from "sonner";
 import type { Hotel } from "@/features/hotels/types/hotelTypes";
 import { roomSchema, type RoomFormValues } from "@/features/rooms/schemas/roomSchemas";
 import type { Room } from "@/features/rooms/types/roomTypes";
@@ -138,7 +139,9 @@ export function RoomForm({
     try {
       await onSubmit(validation.data);
     } catch (error) {
-      setFormError(getApiErrorMessage(error, "Unable to save room."));
+      const message = getApiErrorMessage(error, "Unable to save room.");
+      setFormError(message);
+      toast.error(message);
     }
   }
 

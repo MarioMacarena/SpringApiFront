@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { authApi } from "@/features/auth/api/authApi";
 import { AuthContext } from "@/features/auth/context/authContext";
 import type { LoginCredentials } from "@/features/auth/types/authTypes";
@@ -32,9 +33,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
   const [isBootstrapping, setIsBootstrapping] = useState(true);
   const accessTokenRef = useRef(accessToken);
+  const sessionExpiredToastShownRef = useRef(false);
 
   const setAccessToken = useCallback((token: string | null) => {
     accessTokenRef.current = token;
+
+    if (token) {
+      sessionExpiredToastShownRef.current = false;
+    }
+
     authStorage.setAccessToken(token);
     setAccessTokenState(token);
   }, []);
@@ -49,6 +56,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setAccessToken(response.accessToken);
       return response.accessToken;
     } catch {
+      if (accessTokenRef.current && !sessionExpiredToastShownRef.current) {
+        sessionExpiredToastShownRef.current = true;
+        toast.error("Session expired. Please sign in again.");
+      }
+
       clearSession();
       return null;
     }
@@ -66,7 +78,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await authApi.logout();
     } catch {
-      
     } finally {
       clearSession();
     }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, LoaderCircle, RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { bookingsApi, bookingKeys } from "@/features/bookings/api/bookingsApi";
 import type { Booking, BookingStatus } from "@/features/bookings/types/bookingTypes";
 import { getApiErrorMessage } from "@/shared/api/errors";
@@ -92,8 +93,11 @@ export function BookingsPage() {
 
     try {
       await cancelBookingMutation.mutateAsync(booking.id);
+      toast.success("Booking cancelled");
     } catch (error) {
-      setActionError(getApiErrorMessage(error, "Unable to cancel booking."));
+      const message = getApiErrorMessage(error, "Unable to cancel booking.");
+      setActionError(message);
+      toast.error(message);
     }
   }
 

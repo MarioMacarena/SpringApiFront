@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Edit, LoaderCircle, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { categoriesApi, categoryKeys } from "@/features/categories/api/categoriesApi";
 import { CategoryForm } from "@/features/categories/components/CategoryForm";
 import type { Category } from "@/features/categories/types/categoryTypes";
@@ -74,8 +75,10 @@ export function CategoriesPage() {
   async function handleSubmit(values: CategoryFormValues) {
     if (editingCategory) {
       await updateCategoryMutation.mutateAsync({ id: editingCategory.id, values });
+      toast.success("Category updated");
     } else {
       await createCategoryMutation.mutateAsync(values);
+      toast.success("Category created");
     }
 
     closeForm();
@@ -96,8 +99,11 @@ export function CategoriesPage() {
 
     try {
       await deleteCategoryMutation.mutateAsync(category.id);
+      toast.success("Category deleted");
     } catch (error) {
-      setActionError(getApiErrorMessage(error, "Unable to delete category."));
+      const message = getApiErrorMessage(error, "Unable to delete category.");
+      setActionError(message);
+      toast.error(message);
     }
   }
 

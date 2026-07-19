@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Edit, LoaderCircle, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { categoriesApi, categoryKeys } from "@/features/categories/api/categoriesApi";
 import { HotelForm } from "@/features/hotels/components/HotelForm";
 import { hotelsApi, hotelKeys } from "@/features/hotels/api/hotelsApi";
@@ -132,8 +133,10 @@ export function HotelsPage() {
   async function handleSubmit(values: HotelFormValues) {
     if (editingHotel) {
       await updateHotelMutation.mutateAsync({ id: editingHotel.id, values });
+      toast.success("Hotel updated");
     } else {
       await createHotelMutation.mutateAsync(toHotelPayload(values));
+      toast.success("Hotel created");
     }
 
     closeForm();
@@ -154,8 +157,11 @@ export function HotelsPage() {
 
     try {
       await deleteHotelMutation.mutateAsync(hotel.id);
+      toast.success("Hotel deleted");
     } catch (error) {
-      setActionError(getApiErrorMessage(error, "Unable to delete hotel."));
+      const message = getApiErrorMessage(error, "Unable to delete hotel.");
+      setActionError(message);
+      toast.error(message);
     }
   }
 

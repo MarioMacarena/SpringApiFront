@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Edit, LoaderCircle, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { hotelsApi, hotelKeys } from "@/features/hotels/api/hotelsApi";
 import { RoomForm } from "@/features/rooms/components/RoomForm";
 import { roomsApi, roomKeys } from "@/features/rooms/api/roomsApi";
@@ -131,8 +132,10 @@ export function RoomsPage() {
   async function handleSubmit(values: RoomFormValues) {
     if (editingRoom) {
       await updateRoomMutation.mutateAsync({ id: editingRoom.id, values });
+      toast.success("Room updated");
     } else {
       await createRoomMutation.mutateAsync(toRoomPayload(values));
+      toast.success("Room created");
     }
 
     closeForm();
@@ -153,8 +156,11 @@ export function RoomsPage() {
 
     try {
       await deleteRoomMutation.mutateAsync(room.id);
+      toast.success("Room deleted");
     } catch (error) {
-      setActionError(getApiErrorMessage(error, "Unable to delete room."));
+      const message = getApiErrorMessage(error, "Unable to delete room.");
+      setActionError(message);
+      toast.error(message);
     }
   }
 
