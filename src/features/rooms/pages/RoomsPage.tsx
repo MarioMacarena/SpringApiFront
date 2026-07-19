@@ -11,6 +11,17 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Button } from "@/shared/components/ui/button";
 import { getApiErrorMessage } from "@/shared/api/errors";
+import { Select } from "@/shared/components/ui/select";
+import { useConfirmDialog } from "@/shared/hooks/useConfirmDialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 const hotelSelectParams = {
   page: 0,
@@ -44,6 +55,7 @@ export function RoomsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingRoom, setEditingRoom] = useState<Room | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const roomsListParams = {
     hotelId: selectedHotelId,
@@ -122,7 +134,13 @@ export function RoomsPage() {
   }
 
   async function handleDelete(room: Room) {
-    if (!window.confirm(`Delete room "${room.roomNumber}" from "${room.hotelName}"?`)) {
+    const confirmed = await confirm({
+      confirmLabel: "Delete",
+      description: `This will permanently delete room "${room.roomNumber}" from "${room.hotelName}".`,
+      title: "Delete room",
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -173,8 +191,7 @@ export function RoomsPage() {
       <section className="rounded-md border border-[#dbe3e6] bg-white p-4 shadow-sm">
         <label className="block max-w-sm space-y-2">
           <span className="text-sm font-medium text-[#34434c]">Filter by hotel</span>
-          <select
-            className="h-10 w-full rounded-md border border-[#cbd5d9] bg-white px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15"
+          <Select
             disabled={hotelsQuery.isLoading}
             onChange={(event) => {
               const nextHotelId = Number(event.target.value);
@@ -188,7 +205,7 @@ export function RoomsPage() {
                 {hotel.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </section>
 
@@ -225,56 +242,56 @@ export function RoomsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="border-b border-[#e4eaec] bg-[#f3f6f7] text-[#52616b]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Room</th>
-                <th className="px-4 py-3 font-medium">Hotel</th>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Capacity</th>
-                <th className="px-4 py-3 font-medium">Price</th>
-                <th className="px-4 py-3 font-medium">Available</th>
-                <th className="px-4 py-3 font-medium">Version</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableContainer>
+          <Table className="min-w-[860px]">
+            <TableHeader>
+              <TableRow className="border-t-0">
+                <TableHead>Room</TableHead>
+                <TableHead>Hotel</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Capacity</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Available</TableHead>
+                <TableHead>Version</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {roomsQuery.isLoading ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={8}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={8}>
                     <span className="inline-flex items-center gap-2">
                       <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
                       Loading rooms
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {!roomsQuery.isLoading && rooms.length === 0 ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={8}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={8}>
                     No rooms found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {rooms.map((room) => (
-                <tr className="border-t border-[#edf1f2]" key={room.id}>
-                  <td className="px-4 py-3 font-medium text-[#172026]">{room.roomNumber}</td>
-                  <td className="px-4 py-3 text-[#52616b]">{room.hotelName}</td>
-                  <td className="px-4 py-3 text-[#52616b]">{formatRoomType(room.type)}</td>
-                  <td className="px-4 py-3 text-[#52616b]">{room.capacity}</td>
-                  <td className="px-4 py-3 text-[#52616b]">
+                <TableRow key={room.id}>
+                  <TableCell className="font-medium text-[#172026]">{room.roomNumber}</TableCell>
+                  <TableCell className="text-[#52616b]">{room.hotelName}</TableCell>
+                  <TableCell className="text-[#52616b]">{formatRoomType(room.type)}</TableCell>
+                  <TableCell className="text-[#52616b]">{room.capacity}</TableCell>
+                  <TableCell className="text-[#52616b]">
                     {currencyFormatter.format(room.pricePerNight)}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <Badge tone={room.available ? "success" : "neutral"}>
                       {room.available ? "Available" : "Unavailable"}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-[#667782]">{room.version}</td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="text-[#667782]">{room.version}</TableCell>
+                  <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button
                         className="px-3"
@@ -300,12 +317,12 @@ export function RoomsPage() {
                         Delete
                       </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       </section>
 
       {!roomsQuery.isLoading && rooms.length === 0 ? (
@@ -322,6 +339,8 @@ export function RoomsPage() {
           }
         />
       ) : null}
+
+      {confirmDialog}
     </div>
   );
 }

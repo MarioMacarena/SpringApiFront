@@ -6,6 +6,9 @@ import type { Room } from "@/features/rooms/types/roomTypes";
 import { roomTypes } from "@/features/rooms/types/roomTypes";
 import { getApiErrorMessage } from "@/shared/api/errors";
 import { Button } from "@/shared/components/ui/button";
+import { Checkbox } from "@/shared/components/ui/checkbox";
+import { Input } from "@/shared/components/ui/input";
+import { Select } from "@/shared/components/ui/select";
 
 type RoomFormProps = {
   defaultHotelId?: number;
@@ -143,10 +146,9 @@ export function RoomForm({
         <div className="grid gap-4 lg:grid-cols-2">
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Hotel</span>
-            <select
+            <Select
               aria-describedby={errors.hotelId ? "room-hotel-error" : undefined}
               aria-invalid={Boolean(errors.hotelId)}
-              className="h-10 w-full rounded-md border border-[#cbd5d9] bg-white px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
               disabled={hotels.length === 0}
               name="hotelId"
               onChange={handleChange}
@@ -158,7 +160,7 @@ export function RoomForm({
                   {hotel.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.hotelId ? (
               <p className="text-xs font-medium text-[#b3261e]" id="room-hotel-error">
                 {errors.hotelId}
@@ -168,11 +170,10 @@ export function RoomForm({
 
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Room number</span>
-            <input
+            <Input
               aria-describedby={errors.roomNumber ? "room-number-error" : undefined}
               aria-invalid={Boolean(errors.roomNumber)}
               autoComplete="off"
-              className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
               name="roomNumber"
               onChange={handleChange}
               value={values.roomNumber}
@@ -186,10 +187,9 @@ export function RoomForm({
 
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Type</span>
-            <select
+            <Select
               aria-describedby={errors.type ? "room-type-error" : undefined}
               aria-invalid={Boolean(errors.type)}
-              className="h-10 w-full rounded-md border border-[#cbd5d9] bg-white px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
               name="type"
               onChange={handleChange}
               value={values.type}
@@ -199,7 +199,7 @@ export function RoomForm({
                   {formatRoomType(type)}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.type ? (
               <p className="text-xs font-medium text-[#b3261e]" id="room-type-error">
                 {errors.type}
@@ -209,10 +209,9 @@ export function RoomForm({
 
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Price per night</span>
-            <input
+            <Input
               aria-describedby={errors.pricePerNight ? "room-price-error" : undefined}
               aria-invalid={Boolean(errors.pricePerNight)}
-              className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
               min="0.01"
               name="pricePerNight"
               onChange={handleChange}
@@ -229,10 +228,9 @@ export function RoomForm({
 
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Capacity</span>
-            <input
+            <Input
               aria-describedby={errors.capacity ? "room-capacity-error" : undefined}
               aria-invalid={Boolean(errors.capacity)}
-              className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
               min={1}
               name="capacity"
               onChange={handleChange}
@@ -248,12 +246,10 @@ export function RoomForm({
         </div>
 
         <label className="flex items-center gap-3 text-sm font-medium text-[#34434c]">
-          <input
+          <Checkbox
             checked={values.available}
-            className="size-4 rounded border-[#cbd5d9] accent-[#1f7a6d]"
             name="available"
             onChange={handleChange}
-            type="checkbox"
           />
           Available for booking
         </label>

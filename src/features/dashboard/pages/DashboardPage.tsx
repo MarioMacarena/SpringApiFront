@@ -1,6 +1,15 @@
 import { BedDouble, Building2, CalendarCheck, MessageSquareText } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { PageHeader } from "@/shared/components/PageHeader";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 const metrics = [
   { label: "Hotels", value: "0", icon: Building2, tone: "neutral" },
@@ -46,22 +55,24 @@ export function DashboardPage() {
         <article className="rounded-md border border-[#dbe3e6] bg-white p-5 shadow-sm">
           <h2 className="text-base font-semibold text-[#172026]">Recent bookings</h2>
           <div className="mt-4 overflow-hidden rounded-md border border-[#e4eaec]">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[#f3f6f7] text-[#52616b]">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Guest</th>
-                  <th className="px-4 py-3 font-medium">Hotel</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={3}>
+            <TableContainer>
+              <Table>
+                <TableHeader className="border-b-0">
+                  <TableRow className="border-t-0">
+                    <TableHead>Guest</TableHead>
+                    <TableHead>Hotel</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="py-6 text-[#667782]" colSpan={3}>
                     No bookings loaded yet.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </TableContainer>
           </div>
         </article>
 

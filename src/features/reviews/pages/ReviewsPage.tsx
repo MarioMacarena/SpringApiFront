@@ -8,6 +8,17 @@ import { getApiErrorMessage } from "@/shared/api/errors";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Button } from "@/shared/components/ui/button";
+import { Select } from "@/shared/components/ui/select";
+import { useConfirmDialog } from "@/shared/hooks/useConfirmDialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 const hotelSelectParams = {
   page: 0,
@@ -40,6 +51,7 @@ export function ReviewsPage() {
   const queryClient = useQueryClient();
   const [selectedHotelId, setSelectedHotelId] = useState<number | undefined>();
   const [actionError, setActionError] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const hotelsQuery = useQuery({
     queryKey: hotelKeys.list(hotelSelectParams),
@@ -71,7 +83,13 @@ export function ReviewsPage() {
     : null;
 
   async function handleDelete(review: Review) {
-    if (!window.confirm(`Delete review from ${review.userEmail} for ${review.hotelName}?`)) {
+    const confirmed = await confirm({
+      confirmLabel: "Delete",
+      description: `This will permanently delete the review from ${review.userEmail} for ${review.hotelName}.`,
+      title: "Delete review",
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -106,8 +124,7 @@ export function ReviewsPage() {
       <section className="rounded-md border border-[#dbe3e6] bg-white p-4 shadow-sm">
         <label className="block max-w-sm space-y-2">
           <span className="text-sm font-medium text-[#34434c]">Hotel</span>
-          <select
-            className="h-10 w-full rounded-md border border-[#cbd5d9] bg-white px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15"
+          <Select
             disabled={hotelsQuery.isLoading || hotels.length === 0}
             onChange={(event) => {
               const nextHotelId = Number(event.target.value);
@@ -122,7 +139,7 @@ export function ReviewsPage() {
                 {hotel.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </section>
 
@@ -155,66 +172,66 @@ export function ReviewsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="border-b border-[#e4eaec] bg-[#f3f6f7] text-[#52616b]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Guest</th>
-                <th className="px-4 py-3 font-medium">Hotel</th>
-                <th className="px-4 py-3 font-medium">Rating</th>
-                <th className="px-4 py-3 font-medium">Comment</th>
-                <th className="px-4 py-3 font-medium">Created</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableContainer>
+          <Table className="min-w-[860px]">
+            <TableHeader>
+              <TableRow className="border-t-0">
+                <TableHead>Guest</TableHead>
+                <TableHead>Hotel</TableHead>
+                <TableHead>Rating</TableHead>
+                <TableHead>Comment</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {reviewsQuery.isLoading ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={6}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={6}>
                     <span className="inline-flex items-center gap-2">
                       <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
                       Loading reviews
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {!selectedHotelId ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={6}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={6}>
                     Select a hotel to load reviews.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {selectedHotelId && !reviewsQuery.isLoading && reviews.length === 0 ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={6}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={6}>
                     No reviews found for this hotel.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {reviews.map((review) => (
-                <tr className="border-t border-[#edf1f2]" key={review.id}>
-                  <td className="px-4 py-3">
+                <TableRow key={review.id}>
+                  <TableCell>
                     <p className="font-medium text-[#172026]">{review.userEmail}</p>
                     <p className="mt-1 text-xs text-[#667782]">User #{review.userId}</p>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <p className="font-medium text-[#172026]">{review.hotelName}</p>
                     <p className="mt-1 text-xs text-[#667782]">Hotel #{review.hotelId}</p>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <Rating value={review.rating} />
-                  </td>
-                  <td className="max-w-[360px] px-4 py-3 text-[#52616b]">
+                  </TableCell>
+                  <TableCell className="max-w-[360px] text-[#52616b]">
                     <p className="line-clamp-3">{review.comment}</p>
-                  </td>
-                  <td className="px-4 py-3 text-[#52616b]">
+                  </TableCell>
+                  <TableCell className="text-[#52616b]">
                     {formatDateTime(review.createdAt)}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <div className="flex justify-end">
                       <Button
                         className="px-3"
@@ -227,12 +244,12 @@ export function ReviewsPage() {
                         Delete
                       </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       </section>
 
       {selectedHotelId && !reviewsQuery.isLoading && reviews.length === 0 ? (
@@ -241,6 +258,8 @@ export function ReviewsPage() {
           description="Reviews submitted for the selected hotel will appear here."
         />
       ) : null}
+
+      {confirmDialog}
     </div>
   );
 }

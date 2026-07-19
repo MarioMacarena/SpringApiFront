@@ -11,6 +11,16 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Button } from "@/shared/components/ui/button";
 import { getApiErrorMessage } from "@/shared/api/errors";
+import { useConfirmDialog } from "@/shared/hooks/useConfirmDialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 const pageSize = 10;
 
@@ -42,6 +52,7 @@ export function HotelsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingHotel, setEditingHotel] = useState<Hotel | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const hotelListParams = {
     page,
@@ -130,7 +141,13 @@ export function HotelsPage() {
   }
 
   async function handleDelete(hotel: Hotel) {
-    if (!window.confirm(`Delete hotel "${hotel.name}"?`)) {
+    const confirmed = await confirm({
+      confirmLabel: "Delete",
+      description: `This will permanently delete "${hotel.name}" from the hotel catalog.`,
+      title: "Delete hotel",
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -210,57 +227,57 @@ export function HotelsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="border-b border-[#e4eaec] bg-[#f3f6f7] text-[#52616b]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Location</th>
-                <th className="px-4 py-3 font-medium">Stars</th>
-                <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Version</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableContainer>
+          <Table className="min-w-[900px]">
+            <TableHeader>
+              <TableRow className="border-t-0">
+                <TableHead>Name</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Stars</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Version</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {hotelsQuery.isLoading ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={7}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={7}>
                     <span className="inline-flex items-center gap-2">
                       <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
                       Loading hotels
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {!hotelsQuery.isLoading && hotels.length === 0 ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={7}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={7}>
                     No hotels found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {hotels.map((hotel) => (
-                <tr className="border-t border-[#edf1f2]" key={hotel.id}>
-                  <td className="max-w-[260px] px-4 py-3">
+                <TableRow key={hotel.id}>
+                  <TableCell className="max-w-[260px]">
                     <p className="font-medium text-[#172026]">{hotel.name}</p>
                     <p className="mt-1 line-clamp-2 text-xs text-[#667782]">
                       {hotel.description}
                     </p>
-                  </td>
-                  <td className="px-4 py-3 text-[#52616b]">{formatLocation(hotel)}</td>
-                  <td className="px-4 py-3 text-[#52616b]">{hotel.stars} stars</td>
-                  <td className="px-4 py-3 text-[#52616b]">{hotel.categoryName}</td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="text-[#52616b]">{formatLocation(hotel)}</TableCell>
+                  <TableCell className="text-[#52616b]">{hotel.stars} stars</TableCell>
+                  <TableCell className="text-[#52616b]">{hotel.categoryName}</TableCell>
+                  <TableCell>
                     <Badge tone={hotel.active ? "success" : "neutral"}>
                       {hotel.active ? "Active" : "Inactive"}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-[#667782]">{hotel.version}</td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="text-[#667782]">{hotel.version}</TableCell>
+                  <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button
                         className="px-3"
@@ -286,12 +303,12 @@ export function HotelsPage() {
                         Delete
                       </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
 
         <div className="flex flex-col gap-3 border-t border-[#e4eaec] px-4 py-3 text-sm text-[#52616b] sm:flex-row sm:items-center sm:justify-between">
           <span>
@@ -333,6 +350,8 @@ export function HotelsPage() {
           }
         />
       ) : null}
+
+      {confirmDialog}
     </div>
   );
 }

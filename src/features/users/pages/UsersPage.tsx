@@ -9,6 +9,15 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 function getRoleTone(role: Role) {
   return role === "ADMIN" ? "warning" : "neutral";
@@ -96,43 +105,43 @@ export function UsersPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-[#e4eaec] bg-[#f3f6f7] text-[#52616b]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Email</th>
-                <th className="px-4 py-3 font-medium">Roles</th>
-                <th className="px-4 py-3 font-medium">Enabled</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableContainer>
+          <Table className="min-w-[760px]">
+            <TableHeader>
+              <TableRow className="border-t-0">
+                <TableHead>Email</TableHead>
+                <TableHead>Roles</TableHead>
+                <TableHead>Enabled</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {usersQuery.isLoading ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={4}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={4}>
                     <span className="inline-flex items-center gap-2">
                       <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
                       Loading users
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {!usersQuery.isLoading && users.length === 0 ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={4}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={4}>
                     No users found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {users.map((user) => (
-                <tr className="border-t border-[#edf1f2]" key={user.id}>
-                  <td className="px-4 py-3">
+                <TableRow key={user.id}>
+                  <TableCell>
                     <p className="font-medium text-[#172026]">{user.email}</p>
                     <p className="mt-1 text-xs text-[#667782]">User #{user.id}</p>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <div className="flex flex-wrap gap-2">
                       {user.roles.map((role) => (
                         <Badge key={role} tone={getRoleTone(role)}>
@@ -140,13 +149,13 @@ export function UsersPage() {
                         </Badge>
                       ))}
                     </div>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <Badge tone={user.enabled ? "success" : "danger"}>
                       {user.enabled ? "Enabled" : "Disabled"}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <div className="flex flex-wrap justify-end gap-2">
                       {roles.map((role) => {
                         const Icon = getRoleIcon(role);
@@ -173,12 +182,12 @@ export function UsersPage() {
                         );
                       })}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       </section>
 
       {!usersQuery.isLoading && users.length === 0 ? (

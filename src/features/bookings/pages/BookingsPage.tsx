@@ -8,6 +8,16 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import { useConfirmDialog } from "@/shared/hooks/useConfirmDialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
@@ -49,6 +59,7 @@ function formatBookingRange(booking: Booking) {
 export function BookingsPage() {
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const bookingsQuery = useQuery({
     queryKey: bookingKeys.lists(),
@@ -68,7 +79,13 @@ export function BookingsPage() {
     : null;
 
   async function handleCancel(booking: Booking) {
-    if (!window.confirm(`Cancel booking #${booking.id} for ${booking.hotelName}?`)) {
+    const confirmed = await confirm({
+      confirmLabel: "Cancel booking",
+      description: `This will cancel booking #${booking.id} for ${booking.hotelName}.`,
+      title: "Cancel booking",
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -110,69 +127,69 @@ export function BookingsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-sm">
-            <thead className="border-b border-[#e4eaec] bg-[#f3f6f7] text-[#52616b]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Guest</th>
-                <th className="px-4 py-3 font-medium">Hotel</th>
-                <th className="px-4 py-3 font-medium">Room</th>
-                <th className="px-4 py-3 font-medium">Dates</th>
-                <th className="px-4 py-3 font-medium">Guests</th>
-                <th className="px-4 py-3 font-medium">Total</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Created</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableContainer>
+          <Table className="min-w-[980px]">
+            <TableHeader>
+              <TableRow className="border-t-0">
+                <TableHead>Guest</TableHead>
+                <TableHead>Hotel</TableHead>
+                <TableHead>Room</TableHead>
+                <TableHead>Dates</TableHead>
+                <TableHead>Guests</TableHead>
+                <TableHead>Total</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {bookingsQuery.isLoading ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={9}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={9}>
                     <span className="inline-flex items-center gap-2">
                       <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
                       Loading bookings
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {!bookingsQuery.isLoading && bookings.length === 0 ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={9}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={9}>
                     No bookings found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {bookings.map((booking) => (
-                <tr className="border-t border-[#edf1f2]" key={booking.id}>
-                  <td className="px-4 py-3">
+                <TableRow key={booking.id}>
+                  <TableCell>
                     <p className="font-medium text-[#172026]">{booking.userEmail}</p>
                     <p className="mt-1 text-xs text-[#667782]">User #{booking.userId}</p>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <p className="font-medium text-[#172026]">{booking.hotelName}</p>
                     <p className="mt-1 text-xs text-[#667782]">Hotel #{booking.hotelId}</p>
-                  </td>
-                  <td className="px-4 py-3 text-[#52616b]">
+                  </TableCell>
+                  <TableCell className="text-[#52616b]">
                     {booking.roomNumber}{" "}
                     <span className="text-xs text-[#8a98a0]">#{booking.roomId}</span>
-                  </td>
-                  <td className="px-4 py-3 text-[#52616b]">
+                  </TableCell>
+                  <TableCell className="text-[#52616b]">
                     {formatBookingRange(booking)}
-                  </td>
-                  <td className="px-4 py-3 text-[#52616b]">{booking.guests}</td>
-                  <td className="px-4 py-3 text-[#52616b]">
+                  </TableCell>
+                  <TableCell className="text-[#52616b]">{booking.guests}</TableCell>
+                  <TableCell className="text-[#52616b]">
                     {currencyFormatter.format(booking.totalPrice)}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <Badge tone={statusTone[booking.status]}>{booking.status}</Badge>
-                  </td>
-                  <td className="px-4 py-3 text-[#52616b]">
+                  </TableCell>
+                  <TableCell className="text-[#52616b]">
                     {formatDateTime(booking.createdAt)}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <div className="flex justify-end">
                       <Button
                         className="px-3"
@@ -187,12 +204,12 @@ export function BookingsPage() {
                         Cancel
                       </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       </section>
 
       {!bookingsQuery.isLoading && bookings.length === 0 ? (
@@ -201,6 +218,8 @@ export function BookingsPage() {
           description="Reservations created through the API will appear here."
         />
       ) : null}
+
+      {confirmDialog}
     </div>
   );
 }

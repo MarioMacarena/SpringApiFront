@@ -9,12 +9,23 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Button } from "@/shared/components/ui/button";
 import { getApiErrorMessage } from "@/shared/api/errors";
+import { useConfirmDialog } from "@/shared/hooks/useConfirmDialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 export function CategoriesPage() {
   const queryClient = useQueryClient();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const categoriesQuery = useQuery({
     queryKey: categoryKeys.lists(),
@@ -72,7 +83,13 @@ export function CategoriesPage() {
   }
 
   async function handleDelete(category: Category) {
-    if (!window.confirm(`Delete category "${category.name}"?`)) {
+    const confirmed = await confirm({
+      confirmLabel: "Delete",
+      description: `This will permanently delete "${category.name}" from the catalog.`,
+      title: "Delete category",
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -129,38 +146,38 @@ export function CategoriesPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="border-b border-[#e4eaec] bg-[#f3f6f7] text-[#52616b]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableContainer>
+          <Table className="min-w-[520px]">
+            <TableHeader>
+              <TableRow className="border-t-0">
+                <TableHead>Name</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {categoriesQuery.isLoading ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={2}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={2}>
                     <span className="inline-flex items-center gap-2">
                       <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
                       Loading categories
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {!categoriesQuery.isLoading && categories.length === 0 ? (
-                <tr>
-                  <td className="px-4 py-6 text-[#667782]" colSpan={2}>
+                <TableRow>
+                  <TableCell className="py-6 text-[#667782]" colSpan={2}>
                     No categories found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
 
               {categories.map((category) => (
-                <tr className="border-t border-[#edf1f2]" key={category.id}>
-                  <td className="px-4 py-3 font-medium text-[#172026]">{category.name}</td>
-                  <td className="px-4 py-3">
+                <TableRow key={category.id}>
+                  <TableCell className="font-medium text-[#172026]">{category.name}</TableCell>
+                  <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button
                         className="px-3"
@@ -186,12 +203,12 @@ export function CategoriesPage() {
                         Delete
                       </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       </section>
 
       {!categoriesQuery.isLoading && categories.length === 0 ? (
@@ -206,6 +223,8 @@ export function CategoriesPage() {
           }
         />
       ) : null}
+
+      {confirmDialog}
     </div>
   );
 }

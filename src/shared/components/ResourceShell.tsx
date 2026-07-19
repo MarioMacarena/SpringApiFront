@@ -3,6 +3,14 @@ import { Plus } from "lucide-react";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Button } from "@/shared/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
 
 type ResourceShellProps = {
   title: string;
@@ -35,20 +43,18 @@ export function ResourceShell({
       />
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-[#e4eaec] bg-[#f3f6f7] text-[#52616b]">
-              <tr>
+        <TableContainer>
+          <Table className="min-w-[720px]">
+            <TableHeader>
+              <TableRow className="border-t-0">
                 {columns.map((column) => (
-                  <th className="px-4 py-3 font-medium" key={column}>
-                    {column}
-                  </th>
+                  <TableHead key={column}>{column}</TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>{children}</tbody>
-          </table>
-        </div>
+              </TableRow>
+            </TableHeader>
+            <TableBody>{children}</TableBody>
+          </Table>
+        </TableContainer>
       </section>
 
       <EmptyState title={emptyTitle} description={emptyDescription} />

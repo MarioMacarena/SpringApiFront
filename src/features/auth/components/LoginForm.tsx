@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { loginSchema, type LoginFormValues } from "@/features/auth/schemas/authSchemas";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
 
 type LoginFormErrors = Partial<Record<keyof LoginFormValues, string>>;
 
@@ -127,11 +128,10 @@ export function LoginForm() {
     <form className="space-y-4" onSubmit={handleSubmit} noValidate>
       <label className="block space-y-2">
         <span className="text-sm font-medium text-[#34434c]">Email</span>
-        <input
+        <Input
           aria-describedby={errors.email ? "login-email-error" : undefined}
           aria-invalid={Boolean(errors.email)}
           autoComplete="email"
-          className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
           name="email"
           onChange={handleChange}
           type="email"
@@ -146,11 +146,10 @@ export function LoginForm() {
 
       <label className="block space-y-2">
         <span className="text-sm font-medium text-[#34434c]">Password</span>
-        <input
+        <Input
           aria-describedby={errors.password ? "login-password-error" : undefined}
           aria-invalid={Boolean(errors.password)}
           autoComplete="current-password"
-          className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
           name="password"
           onChange={handleChange}
           type="password"

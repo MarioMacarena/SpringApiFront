@@ -4,6 +4,7 @@ import { categorySchema, type CategoryFormValues } from "@/features/categories/s
 import type { Category } from "@/features/categories/types/categoryTypes";
 import { Button } from "@/shared/components/ui/button";
 import { getApiErrorMessage } from "@/shared/api/errors";
+import { Input } from "@/shared/components/ui/input";
 
 type CategoryFormProps = {
   category: Category | null;
@@ -92,11 +93,10 @@ export function CategoryForm({
       <form className="grid gap-4 md:grid-cols-[1fr_auto]" onSubmit={handleSubmit} noValidate>
         <label className="block space-y-2">
           <span className="text-sm font-medium text-[#34434c]">Name</span>
-          <input
+          <Input
             aria-describedby={errors.name ? "category-name-error" : undefined}
             aria-invalid={Boolean(errors.name)}
             autoComplete="off"
-            className="h-10 w-full rounded-md border border-[#cbd5d9] px-3 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15"
             name="name"
             onChange={handleChange}
             value={values.name}
