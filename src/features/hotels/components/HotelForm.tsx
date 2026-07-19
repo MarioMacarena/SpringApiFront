@@ -7,7 +7,13 @@ import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { getApiErrorMessage } from "@/shared/api/errors";
 import { Input } from "@/shared/components/ui/input";
-import { Select } from "@/shared/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
 import { Textarea } from "@/shared/components/ui/textarea";
 
 type HotelFormProps = {
@@ -85,18 +91,10 @@ export function HotelForm({
     setFormError(null);
   }, [hotel]);
 
-  function handleChange(
-    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  function handleFieldChange<Field extends keyof HotelFormValues>(
+    field: Field,
+    value: HotelFormValues[Field],
   ) {
-    const field = event.target.name as keyof HotelFormValues;
-    let value: string | number | boolean = event.target.value;
-
-    if (event.target instanceof HTMLInputElement && event.target.type === "checkbox") {
-      value = event.target.checked;
-    } else if (field === "stars" || field === "categoryId") {
-      value = Number(event.target.value);
-    }
-
     setValues((currentValues) => ({
       ...currentValues,
       [field]: value,
@@ -107,6 +105,17 @@ export function HotelForm({
       [field]: undefined,
     }));
     setFormError(null);
+  }
+
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const field = event.target.name as keyof HotelFormValues;
+    let value: string | number = event.target.value;
+
+    if (field === "stars") {
+      value = Number(event.target.value);
+    }
+
+    handleFieldChange(field, value as HotelFormValues[typeof field]);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -160,19 +169,25 @@ export function HotelForm({
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Category</span>
             <Select
-              aria-describedby={errors.categoryId ? "hotel-category-error" : undefined}
-              aria-invalid={Boolean(errors.categoryId)}
               disabled={categories.length === 0}
-              name="categoryId"
-              onChange={handleChange}
-              value={values.categoryId}
+              onValueChange={(value) => handleFieldChange("categoryId", Number(value))}
+              value={String(values.categoryId)}
             >
-              <option value={0}>Select category</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
+              <SelectTrigger
+                aria-describedby={errors.categoryId ? "hotel-category-error" : undefined}
+                aria-invalid={Boolean(errors.categoryId)}
+                className="w-full"
+              >
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="0">Select category</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={String(category.id)}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {errors.categoryId ? (
               <p className="text-xs font-medium text-[#b3261e]" id="hotel-category-error">
@@ -268,8 +283,7 @@ export function HotelForm({
         <label className="flex items-center gap-3 text-sm font-medium text-[#34434c]">
           <Checkbox
             checked={values.active}
-            name="active"
-            onChange={handleChange}
+            onCheckedChange={(checked) => handleFieldChange("active", checked === true)}
           />
           Active hotel
         </label>

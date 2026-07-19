@@ -13,14 +13,15 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
 
-function getRoleTone(role: Role) {
-  return role === "ADMIN" ? "warning" : "neutral";
+function getRoleBadgeClass(role: Role) {
+  return role === "ADMIN"
+    ? "bg-[#fff3d6] text-[#7a5400]"
+    : "bg-[#edf1f2] text-[#52616b]";
 }
 
 function getRoleIcon(role: Role) {
@@ -105,8 +106,7 @@ export function UsersPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <TableContainer>
-          <Table className="min-w-[760px]">
+<Table className="min-w-[760px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 <TableHead>Email</TableHead>
@@ -144,14 +144,14 @@ export function UsersPage() {
                   <TableCell>
                     <div className="flex flex-wrap gap-2">
                       {user.roles.map((role) => (
-                        <Badge key={role} tone={getRoleTone(role)}>
+                        <Badge className={getRoleBadgeClass(role)} key={role}>
                           {role}
                         </Badge>
                       ))}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge tone={user.enabled ? "success" : "danger"}>
+                    <Badge className={user.enabled ? "bg-[#dff3ea] text-[#176348]" : "bg-[#fde2df] text-[#8f1f18]"}>
                       {user.enabled ? "Enabled" : "Disabled"}
                     </Badge>
                   </TableCell>
@@ -187,7 +187,6 @@ export function UsersPage() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
       </section>
 
       {!usersQuery.isLoading && users.length === 0 ? (

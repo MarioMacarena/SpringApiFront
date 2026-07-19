@@ -14,7 +14,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -146,8 +145,7 @@ export function CategoriesPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <TableContainer>
-          <Table className="min-w-[520px]">
+<Table className="min-w-[520px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 <TableHead>Name</TableHead>
@@ -197,7 +195,7 @@ export function CategoriesPage() {
                         disabled={deleteCategoryMutation.isPending}
                         onClick={() => void handleDelete(category)}
                         type="button"
-                        variant="danger"
+                        variant="destructive"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                         Delete
@@ -208,7 +206,6 @@ export function CategoriesPage() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
       </section>
 
       {!categoriesQuery.isLoading && categories.length === 0 ? (

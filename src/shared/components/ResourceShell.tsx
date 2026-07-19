@@ -6,7 +6,6 @@ import { Button } from "@/shared/components/ui/button";
 import {
   Table,
   TableBody,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -43,8 +42,7 @@ export function ResourceShell({
       />
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <TableContainer>
-          <Table className="min-w-[720px]">
+<Table className="min-w-[720px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 {columns.map((column) => (
@@ -54,7 +52,6 @@ export function ResourceShell({
             </TableHeader>
             <TableBody>{children}</TableBody>
           </Table>
-        </TableContainer>
       </section>
 
       <EmptyState title={emptyTitle} description={emptyDescription} />

@@ -16,7 +16,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -227,8 +226,7 @@ export function HotelsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <TableContainer>
-          <Table className="min-w-[900px]">
+<Table className="min-w-[900px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 <TableHead>Name</TableHead>
@@ -272,7 +270,7 @@ export function HotelsPage() {
                   <TableCell className="text-[#52616b]">{hotel.stars} stars</TableCell>
                   <TableCell className="text-[#52616b]">{hotel.categoryName}</TableCell>
                   <TableCell>
-                    <Badge tone={hotel.active ? "success" : "neutral"}>
+                    <Badge className={hotel.active ? "bg-[#dff3ea] text-[#176348]" : "bg-[#edf1f2] text-[#52616b]"}>
                       {hotel.active ? "Active" : "Inactive"}
                     </Badge>
                   </TableCell>
@@ -297,7 +295,7 @@ export function HotelsPage() {
                         disabled={deleteHotelMutation.isPending}
                         onClick={() => void handleDelete(hotel)}
                         type="button"
-                        variant="danger"
+                        variant="destructive"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                         Delete
@@ -308,7 +306,6 @@ export function HotelsPage() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
 
         <div className="flex flex-col gap-3 border-t border-[#e4eaec] px-4 py-3 text-sm text-[#52616b] sm:flex-row sm:items-center sm:justify-between">
           <span>

@@ -5,17 +5,21 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
 
 const metrics = [
-  { label: "Hotels", value: "0", icon: Building2, tone: "neutral" },
-  { label: "Rooms", value: "0", icon: BedDouble, tone: "success" },
-  { label: "Bookings", value: "0", icon: CalendarCheck, tone: "warning" },
-  { label: "Reviews", value: "0", icon: MessageSquareText, tone: "neutral" },
+  { label: "Hotels", value: "0", icon: Building2, badgeClass: "bg-[#edf1f2] text-[#52616b]" },
+  { label: "Rooms", value: "0", icon: BedDouble, badgeClass: "bg-[#dff3ea] text-[#176348]" },
+  {
+    label: "Bookings",
+    value: "0",
+    icon: CalendarCheck,
+    badgeClass: "bg-[#fff3d6] text-[#7a5400]",
+  },
+  { label: "Reviews", value: "0", icon: MessageSquareText, badgeClass: "bg-[#edf1f2] text-[#52616b]" },
 ] as const;
 
 export function DashboardPage() {
@@ -24,7 +28,7 @@ export function DashboardPage() {
       <PageHeader
         title="Dashboard"
         description="Operational snapshot for the hotel booking API."
-        actions={<Badge tone="success">API ready</Badge>}
+        actions={<Badge className="bg-[#dff3ea] text-[#176348]">API ready</Badge>}
       />
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -43,7 +47,7 @@ export function DashboardPage() {
                 </span>
               </div>
               <p className="mt-5 text-3xl font-semibold text-[#172026]">{metric.value}</p>
-              <Badge className="mt-3" tone={metric.tone}>
+              <Badge className={metric.badgeClass}>
                 Pending integration
               </Badge>
             </article>
@@ -55,8 +59,7 @@ export function DashboardPage() {
         <article className="rounded-md border border-[#dbe3e6] bg-white p-5 shadow-sm">
           <h2 className="text-base font-semibold text-[#172026]">Recent bookings</h2>
           <div className="mt-4 overflow-hidden rounded-md border border-[#e4eaec]">
-            <TableContainer>
-              <Table>
+<Table>
                 <TableHeader className="border-b-0">
                   <TableRow className="border-t-0">
                     <TableHead>Guest</TableHead>
@@ -72,7 +75,6 @@ export function DashboardPage() {
                   </TableRow>
                 </TableBody>
               </Table>
-            </TableContainer>
           </div>
         </article>
 

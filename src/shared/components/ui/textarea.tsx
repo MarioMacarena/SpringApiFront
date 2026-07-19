@@ -1,16 +1,18 @@
-import type { TextareaHTMLAttributes } from "react";
-import { cn } from "@/shared/lib/utils";
+import * as React from "react"
 
-type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
+import { cn } from "@/shared/lib/utils"
 
-export function Textarea({ className, ...props }: TextareaProps) {
+function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea
+      data-slot="textarea"
       className={cn(
-        "min-h-24 w-full resize-y rounded-md border border-[#cbd5d9] px-3 py-2 text-sm outline-none transition focus:border-[#1f7a6d] focus:ring-2 focus:ring-[#1f7a6d]/15 disabled:cursor-not-allowed disabled:bg-[#f3f6f7] disabled:text-[#8a98a0] aria-invalid:border-[#b3261e] aria-invalid:focus:border-[#b3261e] aria-invalid:focus:ring-[#b3261e]/15",
-        className,
+        "flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40",
+        className
       )}
       {...props}
     />
-  );
+  )
 }
+
+export { Textarea }

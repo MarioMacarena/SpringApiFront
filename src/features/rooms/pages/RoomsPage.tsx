@@ -11,13 +11,18 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Button } from "@/shared/components/ui/button";
 import { getApiErrorMessage } from "@/shared/api/errors";
-import { Select } from "@/shared/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
 import { useConfirmDialog } from "@/shared/hooks/useConfirmDialog";
 import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -193,18 +198,23 @@ export function RoomsPage() {
           <span className="text-sm font-medium text-[#34434c]">Filter by hotel</span>
           <Select
             disabled={hotelsQuery.isLoading}
-            onChange={(event) => {
-              const nextHotelId = Number(event.target.value);
+            onValueChange={(value) => {
+              const nextHotelId = Number(value);
               setSelectedHotelId(nextHotelId > 0 ? nextHotelId : undefined);
             }}
-            value={selectedHotelId ?? 0}
+            value={String(selectedHotelId ?? 0)}
           >
-            <option value={0}>All hotels</option>
-            {hotels.map((hotel) => (
-              <option key={hotel.id} value={hotel.id}>
-                {hotel.name}
-              </option>
-            ))}
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="All hotels" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0">All hotels</SelectItem>
+              {hotels.map((hotel) => (
+                <SelectItem key={hotel.id} value={String(hotel.id)}>
+                  {hotel.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </label>
       </section>
@@ -242,8 +252,7 @@ export function RoomsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <TableContainer>
-          <Table className="min-w-[860px]">
+<Table className="min-w-[860px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 <TableHead>Room</TableHead>
@@ -286,7 +295,7 @@ export function RoomsPage() {
                     {currencyFormatter.format(room.pricePerNight)}
                   </TableCell>
                   <TableCell>
-                    <Badge tone={room.available ? "success" : "neutral"}>
+                    <Badge className={room.available ? "bg-[#dff3ea] text-[#176348]" : "bg-[#edf1f2] text-[#52616b]"}>
                       {room.available ? "Available" : "Unavailable"}
                     </Badge>
                   </TableCell>
@@ -311,7 +320,7 @@ export function RoomsPage() {
                         disabled={deleteRoomMutation.isPending}
                         onClick={() => void handleDelete(room)}
                         type="button"
-                        variant="danger"
+                        variant="destructive"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                         Delete
@@ -322,7 +331,6 @@ export function RoomsPage() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
       </section>
 
       {!roomsQuery.isLoading && rooms.length === 0 ? (

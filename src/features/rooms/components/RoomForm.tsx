@@ -8,7 +8,13 @@ import { getApiErrorMessage } from "@/shared/api/errors";
 import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Input } from "@/shared/components/ui/input";
-import { Select } from "@/shared/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
 
 type RoomFormProps = {
   defaultHotelId?: number;
@@ -91,16 +97,10 @@ export function RoomForm({
     setFormError(null);
   }, [defaultHotelId, room]);
 
-  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-    const field = event.target.name as keyof RoomFormValues;
-    let value: string | number | boolean = event.target.value;
-
-    if (event.target instanceof HTMLInputElement && event.target.type === "checkbox") {
-      value = event.target.checked;
-    } else if (field === "hotelId" || field === "pricePerNight" || field === "capacity") {
-      value = Number(event.target.value);
-    }
-
+  function handleFieldChange<Field extends keyof RoomFormValues>(
+    field: Field,
+    value: RoomFormValues[Field],
+  ) {
     setValues((currentValues) => ({
       ...currentValues,
       [field]: value,
@@ -111,6 +111,17 @@ export function RoomForm({
       [field]: undefined,
     }));
     setFormError(null);
+  }
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const field = event.target.name as keyof RoomFormValues;
+    let value: string | number = event.target.value;
+
+    if (field === "pricePerNight" || field === "capacity") {
+      value = Number(event.target.value);
+    }
+
+    handleFieldChange(field, value as RoomFormValues[typeof field]);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -147,19 +158,25 @@ export function RoomForm({
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Hotel</span>
             <Select
-              aria-describedby={errors.hotelId ? "room-hotel-error" : undefined}
-              aria-invalid={Boolean(errors.hotelId)}
               disabled={hotels.length === 0}
-              name="hotelId"
-              onChange={handleChange}
-              value={values.hotelId}
+              onValueChange={(value) => handleFieldChange("hotelId", Number(value))}
+              value={String(values.hotelId)}
             >
-              <option value={0}>Select hotel</option>
-              {hotels.map((hotel) => (
-                <option key={hotel.id} value={hotel.id}>
-                  {hotel.name}
-                </option>
-              ))}
+              <SelectTrigger
+                aria-describedby={errors.hotelId ? "room-hotel-error" : undefined}
+                aria-invalid={Boolean(errors.hotelId)}
+                className="w-full"
+              >
+                <SelectValue placeholder="Select hotel" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="0">Select hotel</SelectItem>
+                {hotels.map((hotel) => (
+                  <SelectItem key={hotel.id} value={String(hotel.id)}>
+                    {hotel.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {errors.hotelId ? (
               <p className="text-xs font-medium text-[#b3261e]" id="room-hotel-error">
@@ -188,17 +205,25 @@ export function RoomForm({
           <label className="block space-y-2">
             <span className="text-sm font-medium text-[#34434c]">Type</span>
             <Select
-              aria-describedby={errors.type ? "room-type-error" : undefined}
-              aria-invalid={Boolean(errors.type)}
-              name="type"
-              onChange={handleChange}
+              onValueChange={(value) =>
+                handleFieldChange("type", value as RoomFormValues["type"])
+              }
               value={values.type}
             >
-              {roomTypes.map((type) => (
-                <option key={type} value={type}>
-                  {formatRoomType(type)}
-                </option>
-              ))}
+              <SelectTrigger
+                aria-describedby={errors.type ? "room-type-error" : undefined}
+                aria-invalid={Boolean(errors.type)}
+                className="w-full"
+              >
+                <SelectValue placeholder="Select type" />
+              </SelectTrigger>
+              <SelectContent>
+                {roomTypes.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {formatRoomType(type)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {errors.type ? (
               <p className="text-xs font-medium text-[#b3261e]" id="room-type-error">
@@ -248,8 +273,7 @@ export function RoomForm({
         <label className="flex items-center gap-3 text-sm font-medium text-[#34434c]">
           <Checkbox
             checked={values.available}
-            name="available"
-            onChange={handleChange}
+            onCheckedChange={(checked) => handleFieldChange("available", checked === true)}
           />
           Available for booking
         </label>

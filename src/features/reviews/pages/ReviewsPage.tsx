@@ -8,13 +8,18 @@ import { getApiErrorMessage } from "@/shared/api/errors";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Button } from "@/shared/components/ui/button";
-import { Select } from "@/shared/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
 import { useConfirmDialog } from "@/shared/hooks/useConfirmDialog";
 import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -126,19 +131,24 @@ export function ReviewsPage() {
           <span className="text-sm font-medium text-[#34434c]">Hotel</span>
           <Select
             disabled={hotelsQuery.isLoading || hotels.length === 0}
-            onChange={(event) => {
-              const nextHotelId = Number(event.target.value);
+            onValueChange={(value) => {
+              const nextHotelId = Number(value);
               setSelectedHotelId(nextHotelId > 0 ? nextHotelId : undefined);
               setActionError(null);
             }}
-            value={selectedHotelId ?? 0}
+            value={String(selectedHotelId ?? 0)}
           >
-            <option value={0}>Select hotel</option>
-            {hotels.map((hotel) => (
-              <option key={hotel.id} value={hotel.id}>
-                {hotel.name}
-              </option>
-            ))}
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Select hotel" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0">Select hotel</SelectItem>
+              {hotels.map((hotel) => (
+                <SelectItem key={hotel.id} value={String(hotel.id)}>
+                  {hotel.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </label>
       </section>
@@ -172,8 +182,7 @@ export function ReviewsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <TableContainer>
-          <Table className="min-w-[860px]">
+<Table className="min-w-[860px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 <TableHead>Guest</TableHead>
@@ -238,7 +247,7 @@ export function ReviewsPage() {
                         disabled={deleteReviewMutation.isPending}
                         onClick={() => void handleDelete(review)}
                         type="button"
-                        variant="danger"
+                        variant="destructive"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                         Delete
@@ -249,7 +258,6 @@ export function ReviewsPage() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
       </section>
 
       {selectedHotelId && !reviewsQuery.isLoading && reviews.length === 0 ? (

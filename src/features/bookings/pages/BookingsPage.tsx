@@ -13,7 +13,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -38,10 +37,10 @@ const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-const statusTone: Record<BookingStatus, "neutral" | "success" | "warning" | "danger"> = {
-  CANCELLED: "danger",
-  CONFIRMED: "success",
-  PENDING: "warning",
+const statusClass: Record<BookingStatus, string> = {
+  CANCELLED: "bg-[#fde2df] text-[#8f1f18]",
+  CONFIRMED: "bg-[#dff3ea] text-[#176348]",
+  PENDING: "bg-[#fff3d6] text-[#7a5400]",
 };
 
 function formatDate(value: string) {
@@ -127,8 +126,7 @@ export function BookingsPage() {
       ) : null}
 
       <section className="rounded-md border border-[#dbe3e6] bg-white shadow-sm">
-        <TableContainer>
-          <Table className="min-w-[980px]">
+<Table className="min-w-[980px]">
             <TableHeader>
               <TableRow className="border-t-0">
                 <TableHead>Guest</TableHead>
@@ -184,7 +182,7 @@ export function BookingsPage() {
                     {currencyFormatter.format(booking.totalPrice)}
                   </TableCell>
                   <TableCell>
-                    <Badge tone={statusTone[booking.status]}>{booking.status}</Badge>
+                    <Badge className={statusClass[booking.status]}>{booking.status}</Badge>
                   </TableCell>
                   <TableCell className="text-[#52616b]">
                     {formatDateTime(booking.createdAt)}
@@ -198,7 +196,7 @@ export function BookingsPage() {
                         }
                         onClick={() => void handleCancel(booking)}
                         type="button"
-                        variant="danger"
+                        variant="destructive"
                       >
                         <Ban size={16} aria-hidden="true" />
                         Cancel
@@ -209,7 +207,6 @@ export function BookingsPage() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
       </section>
 
       {!bookingsQuery.isLoading && bookings.length === 0 ? (
