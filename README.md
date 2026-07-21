@@ -120,6 +120,45 @@ pnpm lint
 pnpm preview
 ```
 
+## Docker
+
+El frontend tiene un `Dockerfile` multi-stage:
+
+- `node:22-alpine` instala dependencias con pnpm y genera `dist/`.
+- `nginx:1.27-alpine` sirve el build final.
+- `nginx.conf` usa fallback a `index.html` para React Router.
+- `nginx.conf` proxyea `/api`, `/v3/api-docs` y Swagger al backend interno.
+
+El stack completo se levanta desde el repo backend:
+
+```bash
+cd /home/mario/IdeaProjects/springboot
+docker compose up --build
+```
+
+URLs con la configuracion por defecto:
+
+```text
+Frontend:          http://localhost:5173
+API via frontend:  http://localhost:5173/api
+Swagger via proxy: http://localhost:5173/swagger-ui.html
+MySQL:             localhost:3307
+```
+
+El build Docker usa:
+
+```env
+VITE_API_BASE_URL=
+```
+
+Con `VITE_API_BASE_URL` vacio, Axios usa rutas relativas como `/api/auth/login`. Nginx recibe esas requests y las envia al backend por la red interna de Docker:
+
+```text
+Browser -> http://localhost:5173/api -> nginx -> http://backend:8080/api
+```
+
+Asi el navegador ve un solo origen y no necesita CORS para las llamadas API dentro del stack Docker.
+
 ## Auth
 
 El frontend implementa el flujo real del backend:
@@ -195,9 +234,9 @@ Revisa que el backend este corriendo, que el seed admin este habilitado y que us
 admin@example.com / Admin12345
 ```
 
-### Refresh no funciona
+### Refresh no funciona en desarrollo local
 
-Confirma que el frontend este en un origin permitido por CORS:
+Si usas `pnpm dev`, confirma que el frontend este en un origin permitido por CORS:
 
 ```text
 http://localhost:5173
@@ -205,6 +244,8 @@ http://127.0.0.1:5173
 ```
 
 Si Vite abre otro puerto, agrega ese origin al CORS del backend o libera el puerto `5173`.
+
+En Docker, esta regla no aplica igual porque Nginx sirve el frontend y proxyea `/api` desde el mismo origen.
 
 ### No conecta con la API
 
@@ -218,6 +259,12 @@ Y revisa Swagger:
 
 ```text
 http://localhost:8080/swagger-ui.html
+```
+
+En Docker, Swagger tambien queda disponible via proxy:
+
+```text
+http://localhost:5173/swagger-ui.html
 ```
 
 ### Warning de bundle grande
