@@ -13,12 +13,12 @@ export const categoriesApi = {
   },
 
   async create(payload: CategoryPayload) {
-    const { data } = await api.post<Category>("/api/categories/add", payload);
+    const { data } = await api.post<Category>("/api/categories", payload);
     return data;
   },
 
   async update(id: number, payload: CategoryPayload) {
-    const { data } = await api.put<Category>(`/api/categories/update/${id}`, payload);
+    const { data } = await api.put<Category>(`/api/categories/${id}`, payload);
     return data;
   },
 

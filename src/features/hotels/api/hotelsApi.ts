@@ -22,12 +22,12 @@ export const hotelsApi = {
   },
 
   async create(payload: HotelPayload) {
-    const { data } = await api.post<Hotel>("/api/hotels/add", payload);
+    const { data } = await api.post<Hotel>("/api/hotels", payload);
     return data;
   },
 
   async update(id: number, payload: UpdateHotelPayload) {
-    const { data } = await api.put<Hotel>(`/api/hotels/update/${id}`, payload);
+    const { data } = await api.put<Hotel>(`/api/hotels/${id}`, payload);
     return data;
   },
 
