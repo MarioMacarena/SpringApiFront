@@ -319,7 +319,7 @@ El build puede avisar que el bundle supera 500 KB. No bloquea la app; el siguien
 
 ## Estado Del Proyecto
 
-Fase 7 en progreso:
+Frontend administrativo funcional e integrado con la API REST:
 
 - Auth real completado.
 - Catalogo base completado.
@@ -327,4 +327,10 @@ Fase 7 en progreso:
 - Reservas completadas.
 - Resenas y usuarios completados.
 - Toasts y responsive polish inicial completados.
-- Pendiente opcional: code-splitting y mas revision visual manual.
+- Rutas REST de creación y actualización alineadas con el backend.
+
+Mejoras opcionales futuras:
+
+- Code-splitting por rutas con lazy loading.
+- Revisión visual manual en distintos tamaños de pantalla.
+- Pruebas automatizadas para las funciones de API y formularios.
