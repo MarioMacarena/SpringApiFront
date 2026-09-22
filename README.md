@@ -129,7 +129,27 @@ El frontend tiene un `Dockerfile` multi-stage:
 - `nginx.conf` usa fallback a `index.html` para React Router.
 - `nginx.conf` proxyea `/api`, `/v3/api-docs` y Swagger al backend interno.
 
-El stack completo se levanta desde el repo backend:
+El `docker-compose.yml` actual del backend levanta MySQL y la API. Para servir
+también este frontend en Docker, constrúyelo y ejecútalo en un contenedor
+separado desde este repositorio:
+
+```bash
+cd /home/mario/IdeaProjects/springboot
+docker compose up --build -d
+cd /home/mario/Desktop/ApiFrontSpring/SpringApiFront
+docker build -t hotel-booking-frontend .
+docker run --rm --name hotel-booking-frontend --network springboot_default \
+  -p 5173:80 hotel-booking-frontend
+```
+
+El contenedor necesita resolver el host `backend` para que funcione el proxy de
+Nginx. En una red Docker compartida con el backend, el flujo es:
+
+```text
+Browser -> frontend:80/api -> nginx -> backend:8080/api
+```
+
+Para levantar únicamente MySQL y la API:
 
 ```bash
 cd /home/mario/IdeaProjects/springboot
@@ -139,25 +159,51 @@ docker compose up --build
 URLs con la configuracion por defecto:
 
 ```text
-Frontend:          http://localhost:5173
-API via frontend:  http://localhost:5173/api
-Swagger via proxy: http://localhost:5173/swagger-ui.html
-MySQL:             localhost:3307
+API:                http://localhost:8080
+Swagger:            http://localhost:8080/swagger-ui.html
+MySQL:              localhost:3307
 ```
 
-El build Docker usa:
+Si el frontend se ejecuta con `pnpm dev`, usa:
+
+```env
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+Si el frontend se construye para ejecutarse detrás de Nginx, usa:
 
 ```env
 VITE_API_BASE_URL=
 ```
 
-Con `VITE_API_BASE_URL` vacio, Axios usa rutas relativas como `/api/auth/login`. Nginx recibe esas requests y las envia al backend por la red interna de Docker:
+Con `VITE_API_BASE_URL` vacío, Axios usa rutas relativas como `/api/auth/login`.
+Nginx recibe esas requests y las envía al backend por la red interna de Docker:
 
 ```text
 Browser -> http://localhost:5173/api -> nginx -> http://backend:8080/api
 ```
 
 Asi el navegador ve un solo origen y no necesita CORS para las llamadas API dentro del stack Docker.
+
+## Integracion Con La API
+
+Las operaciones de catálogo usan rutas REST basadas en el recurso y el método HTTP:
+
+| Operación | Método | Ruta |
+| --- | --- | --- |
+| Listar hoteles | `GET` | `/api/hotels` |
+| Crear hotel | `POST` | `/api/hotels` |
+| Actualizar hotel | `PUT` | `/api/hotels/{id}` |
+| Eliminar hotel | `DELETE` | `/api/hotels/{id}` |
+| Listar categorías | `GET` | `/api/categories` |
+| Crear categoría | `POST` | `/api/categories` |
+| Actualizar categoría | `PUT` | `/api/categories/{id}` |
+| Eliminar categoría | `DELETE` | `/api/categories/{id}` |
+
+La actualización de hoteles incluye `version` en el payload para respetar el
+bloqueo optimista del backend. `categoryId` continúa siendo el nombre del campo
+JSON; la normalización de nombres de columnas fue únicamente interna de la base
+de datos y no cambia el contrato del frontend.
 
 ## Auth
 
