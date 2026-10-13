@@ -4,6 +4,7 @@ import { authApi } from "@/features/auth/api/authApi";
 import { AuthContext } from "@/features/auth/context/authContext";
 import type { LoginCredentials } from "@/features/auth/types/authTypes";
 import { installAuthInterceptors } from "@/shared/api/axios";
+import { queryClient } from "@/shared/api/queryClient";
 import { authStorage } from "@/shared/lib/authStorage";
 
 type AuthProviderProps = {
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const clearSession = useCallback(() => {
     setAccessToken(null);
+    queryClient.clear();
   }, [setAccessToken]);
 
   const refreshSession = useCallback(async () => {
